@@ -1,25 +1,47 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
-// Асинхронный thunk для загрузки данных
+// Запросы идут на тот же адрес, что и страница: в разработке их проксирует Vite.
+async function getJson(path) {
+    let response;
+    try {
+        response = await fetch(path);
+    } catch {
+        throw new Error('Сервер недоступен');
+    }
+
+    const body = await response.json().catch(() => null);
+    if (!response.ok) {
+        throw new Error(body?.detail || `Ошибка запроса (${response.status})`);
+    }
+    if (body === null) {
+        throw new Error('Сервер вернул не JSON');
+    }
+    return body;
+}
+
+export const buildSearchPath = ({ query, category }) => {
+    const params = new URLSearchParams({ query: query.trim() });
+    if (category) {
+        params.set('category', category);
+    }
+    return `/SearchResult/GetSearchResult?${params}`;
+};
+
+// Режим сервера и список категорий справочника - загружаются при открытии страницы
+export const fetchStatusAsync = createAsyncThunk('data/fetchStatus', async () => {
+    const [status, categories] = await Promise.all([
+        getJson('/SearchResult/Status'),
+        getJson('/SearchResult/GetCategories'),
+    ]);
+    return { mode: status.mode, categories };
+});
+
+// Асинхронный thunk для загрузки характеристик товара
 export const fetchDataAsync = createAsyncThunk(
     'data/fetchData',
-    async (data, { rejectWithValue }) => {
+    async (request, { rejectWithValue }) => {
         try {
-
-            const response = await fetch('http://localhost:5229/SearchResult/GetSearchResult', {
-                method: 'POST', // или 'GET', в зависимости от вашего API
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(data),
-            });
-
-            if (!response.ok) {
-                throw new Error('Ошибка запроса');
-            }
-
-            const responseData = await response.json();
-            return responseData;
+            return await getJson(buildSearchPath(request));
         } catch (error) {
             return rejectWithValue(error.message);
         }
@@ -27,37 +49,47 @@ export const fetchDataAsync = createAsyncThunk(
 );
 
 const initialState = {
-    items: [],
+    result: null,
     status: 'idle', // 'idle', 'loading', 'succeeded', 'failed'
     error: null,
-    selection: {} // Состояние выбранного элемента из модального окна
+    requestId: null, // идентификатор последнего запроса
+    mode: null, // 'stub' | 'live'
+    categories: [],
+    statusError: null,
 };
 
 export const dataSlice = createSlice({
     name: 'data',
     initialState,
-    reducers: {
-        // Reducer для обновления выбранного состояния из модального окна
-        updateSelection: (state, action) => {
-            state.selection = action.payload;
-        },
-    },
+    reducers: {},
     extraReducers: (builder) => {
         builder
-            .addCase(fetchDataAsync.pending, (state) => {
+            .addCase(fetchStatusAsync.fulfilled, (state, action) => {
+                state.mode = action.payload.mode;
+                state.categories = action.payload.categories;
+                state.statusError = null;
+            })
+            .addCase(fetchStatusAsync.rejected, (state, action) => {
+                state.statusError = action.error.message;
+            })
+            .addCase(fetchDataAsync.pending, (state, action) => {
                 state.status = 'loading';
+                state.requestId = action.meta.requestId;
+                state.result = null;
+                state.error = null;
             })
             .addCase(fetchDataAsync.fulfilled, (state, action) => {
+                // Ответ на устаревший запрос не должен затирать новый
+                if (action.meta.requestId !== state.requestId) return;
                 state.status = 'succeeded';
-                state.items = action.payload; // Обновление данных, полученных от API
+                state.result = action.payload;
             })
             .addCase(fetchDataAsync.rejected, (state, action) => {
+                if (action.meta.requestId !== state.requestId) return;
                 state.status = 'failed';
                 state.error = action.payload;
             });
     },
 });
-
-export const { updateSelection } = dataSlice.actions;
 
 export default dataSlice.reducer;

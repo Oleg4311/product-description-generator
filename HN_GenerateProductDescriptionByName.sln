@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HN_GenerateProductDescripti
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "hn_generateproductdescriptionbyname.client", "hn_generateproductdescriptionbyname.client\hn_generateproductdescriptionbyname.client.esproj", "{A6EEFA72-65C6-43BB-B116-7184B4EA8A99}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HN_GenerateProductDescriptionByName.Tests", "HN_GenerateProductDescriptionByName.Tests\HN_GenerateProductDescriptionByName.Tests.csproj", "{3F8B817C-DE64-44C3-9CC5-659B33287543}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{A6EEFA72-65C6-43BB-B116-7184B4EA8A99}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A6EEFA72-65C6-43BB-B116-7184B4EA8A99}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A6EEFA72-65C6-43BB-B116-7184B4EA8A99}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{3F8B817C-DE64-44C3-9CC5-659B33287543}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F8B817C-DE64-44C3-9CC5-659B33287543}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F8B817C-DE64-44C3-9CC5-659B33287543}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F8B817C-DE64-44C3-9CC5-659B33287543}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
