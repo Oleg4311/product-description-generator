@@ -7,6 +7,10 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # Мажорные версии переносятся вручную после проверки
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: nuget
     directories:
       - /HN_GenerateProductDescriptionByName.Server
