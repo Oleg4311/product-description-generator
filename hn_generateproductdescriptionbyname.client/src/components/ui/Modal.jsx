@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Box, Modal, Button, Checkbox, FormControlLabel, Select, MenuItem, Typography, MobileStepper, IconButton, Radio, RadioGroup } from '@mui/material';
-import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
-import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
+import { KeyboardArrowLeft, KeyboardArrowRight } from '@mui/icons-material';
 
 // Выбор категории в три шага: определённая -> ближайшие -> все из справочника.
 // Компонент монтируется заново при каждом открытии, поэтому состояние всегда чистое.

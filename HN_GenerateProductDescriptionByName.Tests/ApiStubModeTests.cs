@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Builder;
 namespace HN_GenerateProductDescriptionByName.Tests
 {
     // Приложение целиком в демо-режиме на настоящем Kestrel (локальный порт); данные синтетические.
-    // TestServer из .NET 6 не годится: на более новой среде выполнения он не умеет отдавать JSON.
     public class ApiStubModeTests : IClassFixture<ApiStubModeTests.StubApp>
     {
         public sealed class StubApp : IAsyncLifetime

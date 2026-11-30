@@ -56,13 +56,15 @@
   Подсказки по вымышленным товарам и сообщение «несуществующий товар» убраны.
 - Демо-режим без внешних сервисов и БД с явной пометкой в интерфейсе.
 - Строка подключения и адреса сервисов вынесены в переменные окружения.
+- Платформа обновлена с .NET 6 (снят с поддержки) до .NET 10 LTS; обновлены пакеты NuGet и npm
+  с известными уязвимостями (в том числе Vite 8, Vitest 5, React Router 7).
 - Удалены шаблонный `WeatherForecast`, дубликаты методов, неиспользуемые файлы, `.idea`, `.env`.
 - Тесты (xUnit, Vitest), CI, запуск одной командой.
 
 ## Архитектура
 
 ```
-React + Redux + MUI  ──GET /SearchResult/*──>  ASP.NET Core (net6.0)
+React + Redux + MUI  ──GET /SearchResult/*──>  ASP.NET Core (net10.0)
                                                  ├─ PostgreSQL: AppProductDetails (характеристики категорий)
                                                  ├─ ML-сервис: категория, текст страницы, значение
                                                  └─ поисковый сервис: ссылки на страницы
@@ -84,9 +86,7 @@ React + Redux + MUI  ──GET /SearchResult/*──>  ASP.NET Core (net6.0)
 
 ## Запуск
 
-Нужны Node.js (проверено на 24; в CI 22) и .NET SDK (проверено на 9.0). Проект нацелен на
-.NET 6; на более новой среде выполнения он запускается с `DOTNET_ROLL_FORWARD=Major`
-(скрипт задаёт это сам).
+Нужны Node.js 22.12+ или 24 (проверено на 24; в CI 22) и .NET SDK 10.
 
 ```bash
 node scripts/run.mjs
@@ -124,9 +124,9 @@ API-ключей код не использует.
 ### Разработка и тесты
 
 ```bash
-# сервер (в PowerShell переменная задаётся так: $env:DOTNET_ROLL_FORWARD='Major')
+# сервер
 cd HN_GenerateProductDescriptionByName.Server
-DOTNET_ROLL_FORWARD=Major dotnet run --no-launch-profile --urls http://localhost:5229
+dotnet run --no-launch-profile --urls http://localhost:5229
 
 # клиент, в другом терминале: http://localhost:5173
 cd hn_generateproductdescriptionbyname.client
@@ -143,8 +143,8 @@ npm test && npm run lint                                # в каталоге к
 - Боевой режим **не проверялся** с настоящими поисковым и ML-сервисами и настоящим справочником:
   их нет. Он проверен разовым запуском с PostgreSQL 16 и самодельными заменителями сервисов
   на вымышленных данных (миграции, чтение справочника, конвейер, ответ 502 при отключённых сервисах).
-- Зависимости с известными уязвимостями: по `dotnet list package --vulnerable` это `Npgsql` 6.0.8 и
-  `Microsoft.Extensions.Caching.Memory` 6.0.1; `npm audit` также сообщает о проблемах в пакетах клиента.
+- На 30 ноября 2026 года `npm audit` и `dotnet list package --vulnerable` уязвимостей не находили;
+  CI повторяет обе проверки и падает, если они появятся.
 - Какая модель определяла категорию и извлекала значения, по репозиторию установить нельзя.
 - Демо-данные придуманы; найденные в демо-режиме значения не относятся к введённому товару.
   Качество извлечения не измерялось.
@@ -153,7 +153,7 @@ npm test && npm run lint                                # в каталоге к
 - Из названия для поиска удаляются символы `@ ; ' " + - * |`, включая дефисы в названиях моделей.
 - Страницы и характеристики обрабатываются последовательно, на настоящих сервисах это может быть долго.
 - Наличие характеристики на странице определяется точным вхождением названия (без учёта регистра).
-- .NET 6 снят с поддержки; перед реальным использованием нужно обновить платформу и пакеты.
+- React, MUI и ESLint остались на прежних основных версиях.
 - Нет аутентификации и ограничения частоты запросов. Docker-конфигурации нет.
 - Visual Studio-запуск (SpaProxy, IIS Express, `.esproj`) после доработок не проверялся.
 - Лицензия не указана.
@@ -170,6 +170,7 @@ in the React client; Ермолаев Александр Алексеевич, .
 
 The search service, the ML service and the characteristics catalog are **not included**. Without
 them the app runs in a **demo mode on synthetic data**. Run with `node scripts/run.mjs`, then open
-<http://localhost:5229>. Live mode has not been tested against real services or PostgreSQL.
+<http://localhost:5229>. Targets .NET 10. Live mode was checked only with PostgreSQL and stand-in
+services on invented data, never against the real services.
 Post-hackathon changes (see above) were made later; the end of the hackathon is tagged
 `hackathon`.

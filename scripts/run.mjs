@@ -27,14 +27,12 @@ cpSync(`${client}/dist`, `${server}/wwwroot`, { recursive: true });
 run('dotnet build -c Release', server);
 
 console.log(`\nПриложение: http://localhost:${port}\n`);
-const app = spawn('dotnet', ['bin/Release/net6.0/HN_GenerateProductDescriptionByName.Server.dll'], {
+const app = spawn('dotnet', ['bin/Release/net10.0/HN_GenerateProductDescriptionByName.Server.dll'], {
     cwd: server,
     stdio: 'inherit',
     env: {
         ...process.env,
         ASPNETCORE_URLS: `http://localhost:${port}`,
-        // Проект собран под .NET 6; без этой настройки он не запустится, если установлена только более новая среда
-        DOTNET_ROLL_FORWARD: process.env.DOTNET_ROLL_FORWARD || 'Major',
     },
 });
 app.on('exit', (code) => process.exit(code ?? 0));
