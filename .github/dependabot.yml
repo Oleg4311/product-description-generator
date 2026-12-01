@@ -11,6 +11,9 @@ updates:
       # Мажорные версии переносятся вручную после проверки
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # eslint-plugin-react-refresh 0.5 требует ESLint 9 или новее
+      - dependency-name: eslint-plugin-react-refresh
+        versions: [">=0.5"]
   - package-ecosystem: nuget
     directories:
       - /HN_GenerateProductDescriptionByName.Server
